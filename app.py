@@ -52,10 +52,6 @@ def obtener_datos_ecobici():
         return pd.DataFrame({"Error": [str(e)]})
 
 
-# -------------------------------
-# CONFIGURACIÓN
-# -------------------------------
-
 st.set_page_config(
     page_title="Dashboard Ecobici CDMX",
     page_icon="🚲",
@@ -67,11 +63,6 @@ st.title("🚲 Dashboard Ecobici CDMX")
 st.write(
     "Visualización de estaciones, disponibilidad de bicicletas y puertos libres en tiempo real."
 )
-
-
-# -------------------------------
-# CARGAR DATOS
-# -------------------------------
 
 df_ecobici = obtener_datos_ecobici()
 
@@ -91,7 +82,6 @@ if st.sidebar.button("🔄 Actualizar datos"):
     st.rerun()
 
 with st.sidebar.expander("Filtros principales", expanded=True):
-
     solo_con_bicis = st.toggle(
         "Mostrar solo estaciones con bicicletas",
         value=False,
@@ -124,7 +114,6 @@ with st.sidebar.expander("Filtros principales", expanded=True):
     )
 
 with st.sidebar.expander("Visualización", expanded=True):
-
     paleta_colores = st.radio(
         "Paleta del mapa",
         ["Viridis", "Plasma", "Inferno", "Cividis"],
@@ -145,7 +134,6 @@ with st.sidebar.expander("Visualización", expanded=True):
     )
 
 with st.sidebar.expander("Tabla", expanded=True):
-
     ordenar_por = st.selectbox(
         "Ordenar tabla por",
         [
@@ -194,7 +182,6 @@ if mostrar_sin_puertos:
     df_mapa = df_mapa[df_mapa["Puertos_Libres"] == 0]
 
 df_mapa = df_mapa[df_mapa["Porcentaje_Bicis"] >= porcentaje_minimo]
-
 df_mapa = df_mapa[df_mapa["Capacidad_Total"] >= capacidad_minima]
 
 if busqueda:
@@ -212,21 +199,9 @@ df_mapa = df_mapa.sort_values(by=ordenar_por, ascending=False)
 col1, col2, col3, col4 = st.columns(4)
 
 col1.metric("Estaciones visualizadas", len(df_mapa))
-
-col2.metric(
-    "Bicis disponibles",
-    int(df_mapa["Bicis_Disponibles"].sum()),
-)
-
-col3.metric(
-    "Puertos libres",
-    int(df_mapa["Puertos_Libres"].sum()),
-)
-
-col4.metric(
-    "Promedio disponibilidad",
-    f"{df_mapa['Porcentaje_Bicis'].mean():.1f}%",
-)
+col2.metric("Bicis disponibles", int(df_mapa["Bicis_Disponibles"].sum()))
+col3.metric("Puertos libres", int(df_mapa["Puertos_Libres"].sum()))
+col4.metric("Promedio disponibilidad", f"{df_mapa['Porcentaje_Bicis'].mean():.1f}%")
 
 
 # -------------------------------
@@ -289,3 +264,32 @@ fig.update_coloraxes(
 )
 
 st.plotly_chart(fig, use_container_width=True)
+
+
+# -------------------------------
+# SIMBOLOGÍA DE COLORES
+# -------------------------------
+
+st.markdown("### 🎨 Interpretación de los colores")
+
+col1, col2, col3, col4, col5 = st.columns(5)
+
+with col1:
+    st.markdown("🟣 **0–20%**")
+    st.caption("Muy baja disponibilidad")
+
+with col2:
+    st.markdown("🔵 **20–40%**")
+    st.caption("Baja disponibilidad")
+
+with col3:
+    st.markdown("🟢 **40–60%**")
+    st.caption("Disponibilidad media")
+
+with col4:
+    st.markdown("🟡 **60–80%**")
+    st.caption("Buena disponibilidad")
+
+with col5:
+    st.markdown("🟨 **80–100%**")
+    st.caption("Alta disponibilidad")
